@@ -1,24 +1,267 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>DannyVibe-Net | Traduction intelligente</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b1020;
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    header {
+      background: #151d35;
+      padding: 22px;
+      text-align: center;
+      border-radius: 16px;
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      color: #55e6c1;
+      font-size: 27px;
+    }
+
+    header p {
+      color: #b9c5dc;
+      margin-top: 9px;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: auto;
+    }
+
+    .panel {
+      background: #182440;
+      padding: 22px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      color: #55e6c1;
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 8px;
+      font-weight: bold;
+    }
+
+    textarea, select {
+      width: 100%;
+      padding: 14px;
+      border-radius: 9px;
+      border: 1px solid #354564;
+      background: #0b1020;
+      color: white;
+      font-size: 16px;
+    }
+
+    textarea {
+      min-height: 145px;
+      resize: vertical;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 13px;
+      background: #0b1020;
+      color: white;
+      border-radius: 9px;
+      border: 1px solid #354564;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 17px;
+      border: none;
+      border-radius: 9px;
+      background: #55e6c1;
+      color: #0b1020;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: #344564;
+      color: white;
+    }
+
+    #message {
+      margin-top: 17px;
+      color: #55e6c1;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    #output {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.7;
+      min-height: 70px;
+      color: #fff;
+      background: #0b1020;
+      padding: 15px;
+      border-radius: 9px;
+    }
+
+    .small {
+      color: #aab7ce;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
+    .progress {
+      height: 8px;
+      background: #354564;
+      border-radius: 10px;
+      margin-top: 15px;
+      overflow: hidden;
+    }
+
+    #progressBar {
+      width: 0%;
+      height: 100%;
+      background: #55e6c1;
+      transition: width 0.3s;
+    }
+
+    footer {
+      text-align: center;
+      color: #9aa8c0;
+      padding: 25px 5px;
+      font-size: 13px;
+    }
+
+    .brand {
+      color: #55e6c1;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌍 DannyVibe-Net</h1>
+  <p>Traduisez vos textes, musiques et fichiers audio.</p>
+</header>
+
+<main class="container">
+
+  <section class="panel">
+    <h2>🎵 Traduction intelligente</h2>
+
+    <label for="source">Votre texte :</label>
+
+    <textarea
+      id="source"
+      placeholder="Écrivez ou collez votre texte ici..."
+    ></textarea>
+
+    <label for="file">🎧 Ajouter un fichier audio :</label>
+
+    <input
+      type="file"
+      id="file"
+      accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac"
+    >
+
+    <p class="small">
+      Formats audio compatibles selon votre navigateur.
+      Le traitement se fait sur votre appareil avec Whisper.
+    </p>
+
+    <label for="language">🌍 Langue de traduction :</label>
+
+    <select id="language">
+      <option value="ht">Kreyòl Ayisyen</option>
+      <option value="fr">Français</option>
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="pt">Português</option>
+      <option value="de">Deutsch</option>
+      <option value="it">Italiano</option>
+      <option value="ar">العربية</option>
+      <option value="zh">中文</option>
+    </select>
+
+    <label for="mode">🔊 Mode de sortie :</label>
+
+    <select id="mode">
+      <option value="text">Texte uniquement</option>
+      <option value="audio">Texte + lecture vocale</option>
+    </select>
+
+    <button id="translateButton">
+      🌍 Traduire maintenant
+    </button>
+
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+
+    <p id="message" role="status" aria-live="polite">
+      Prêt à traduire.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>📝 Résultat de la traduction</h2>
+
+    <div id="output" aria-live="polite">
+      Votre traduction apparaîtra ici...
+    </div>
+
+    <button id="copyButton" class="secondary">
+      📋 Copier la traduction
+    </button>
+
+    <button id="stopButton" class="secondary" hidden>
+      ⏹ Arrêter la lecture
+    </button>
+  </section>
+
+</main>
+
+<footer>
+  <p class="brand">Créé avec ❤️ par Danny</p>
+  <p>© 2026 - Tous droits réservés</p>
+</footer>
+
 <script type="module">
+
 import { pipeline } from
   "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
 
 let transcriber = null;
+let isProcessing = false;
 
-async function getTranscriber(message) {
-  if (!transcriber) {
-    message.textContent = "⏳ Chargement du modèle Whisper Base...";
+const $ = id => document.getElementById(id);
 
-    transcriber = await pipeline(
-      "automatic-speech-recognition",
-      "Xenova/whisper-base"
-    );
-  }
-
-  return transcriber;
-}
-
-// Langues pour la lecture vocale
 const voiceLanguages = {
   ht: "ht-HT",
   fr: "fr-FR",
@@ -31,7 +274,45 @@ const voiceLanguages = {
   zh: "zh-CN"
 };
 
-// Préparer le fichier audio en mono 16 kHz
+function setMessage(text) {
+  $("message").textContent = text;
+}
+
+function setProgress(value) {
+  $("progressBar").style.width =
+    Math.max(0, Math.min(100, value)) + "%";
+}
+
+// Charger Whisper une seule fois
+async function getTranscriber() {
+  if (!transcriber) {
+    setMessage("⏳ Chargement de Whisper Base...");
+
+    transcriber = await pipeline(
+      "automatic-speech-recognition",
+      "Xenova/whisper-base",
+      {
+        progress_callback: progress => {
+          if (progress.status === "progress" &&
+              progress.total > 0) {
+            const percent = Math.round(
+              progress.loaded / progress.total * 100
+            );
+
+            setMessage(
+              "⏳ Téléchargement du modèle : " +
+              percent + "%"
+            );
+          }
+        }
+      }
+    );
+  }
+
+  return transcriber;
+}
+
+// Préparer le son en mono 16 kHz
 async function prepareAudio(file) {
   const AudioContextClass =
     window.AudioContext || window.webkitAudioContext;
@@ -46,25 +327,25 @@ async function prepareAudio(file) {
     const buffer = await file.arrayBuffer();
     const decoded = await context.decodeAudioData(buffer);
 
-    const targetRate = 16000;
     const sourceRate = decoded.sampleRate;
-    const sourceLength = decoded.length;
+    const targetRate = 16000;
+    const length = decoded.length;
 
-    const mono = new Float32Array(sourceLength);
+    const mono = new Float32Array(length);
 
     for (let channel = 0;
          channel < decoded.numberOfChannels;
          channel++) {
-      const channelData = decoded.getChannelData(channel);
 
-      for (let i = 0; i < sourceLength; i++) {
-        mono[i] += channelData[i] /
-          decoded.numberOfChannels;
+      const data = decoded.getChannelData(channel);
+
+      for (let i = 0; i < length; i++) {
+        mono[i] += data[i] / decoded.numberOfChannels;
       }
     }
 
     const outputLength = Math.floor(
-      sourceLength * targetRate / sourceRate
+      length * targetRate / sourceRate
     );
 
     const resampled = new Float32Array(outputLength);
@@ -88,11 +369,11 @@ async function prepareAudio(file) {
   }
 }
 
-// Reconnaissance par morceaux de 30 secondes
-async function transcribeInChunks(file, message) {
-  const model = await getTranscriber(message);
+// Reconnaissance en morceaux de 30 secondes
+async function transcribeAudio(file) {
+  const model = await getTranscriber();
 
-  message.textContent = "🎧 Préparation du fichier audio...";
+  setMessage("🎧 Préparation du fichier audio...");
 
   const audio = await prepareAudio(file);
 
@@ -106,6 +387,7 @@ async function transcribeInChunks(file, message) {
   const transcripts = [];
 
   for (let i = 0; i < totalChunks; i++) {
+
     const start = i * chunkSize;
     const end = Math.min(
       start + chunkSize,
@@ -114,12 +396,9 @@ async function transcribeInChunks(file, message) {
 
     const chunk = audio.slice(start, end);
 
-    const progress = Math.round(
-      ((i + 1) / totalChunks) * 100
+    setMessage(
+      `🎧 Analyse audio : ${i + 1}/${totalChunks}`
     );
-
-    message.textContent =
-      `🎧 Analyse audio : ${progress}% (${i + 1}/${totalChunks})`;
 
     const result = await model(chunk, {
       sampling_rate: sampleRate
@@ -128,16 +407,20 @@ async function transcribeInChunks(file, message) {
     if (result && result.text) {
       transcripts.push(result.text.trim());
     }
+
+    setProgress(
+      ((i + 1) / totalChunks) * 45
+    );
   }
 
   return transcripts.join(" ").trim();
 }
 
-// Lire la traduction
-function speakTranslation(text, language, message) {
+// Lecture vocale
+function speakTranslation(text, language) {
+
   if (!("speechSynthesis" in window)) {
-    message.textContent =
-      "⚠️ Lecture vocale non disponible.";
+    setMessage("⚠️ Lecture vocale non disponible.");
     return;
   }
 
@@ -166,120 +449,111 @@ function speakTranslation(text, language, message) {
   }
 
   utterance.onstart = () => {
-    message.textContent =
-      "🔊 Lecture de la traduction...";
-
-    document.getElementById("stopButton").style.display =
-      "block";
+    setMessage("🔊 Lecture de la traduction...");
+    $("stopButton").hidden = false;
   };
 
   utterance.onend = () => {
-    message.textContent =
-      "✅ Lecture terminée.";
-
-    document.getElementById("stopButton").style.display =
-      "none";
+    setMessage("✅ Lecture terminée.");
+    $("stopButton").hidden = true;
   };
 
   utterance.onerror = () => {
-    message.textContent =
-      "⚠️ Impossible de lire la traduction.";
-
-    document.getElementById("stopButton").style.display =
-      "none";
+    setMessage("⚠️ Erreur pendant la lecture vocale.");
+    $("stopButton").hidden = true;
   };
 
+  $("stopButton").hidden = false;
   window.speechSynthesis.speak(utterance);
 }
 
 // Arrêter la lecture
-window.stopAudio = function() {
+$("stopButton").addEventListener("click", () => {
   window.speechSynthesis.cancel();
+  $("stopButton").hidden = true;
+  setMessage("⏹ Lecture arrêtée.");
+});
 
-  document.getElementById("stopButton").style.display =
-    "none";
+// Copier la traduction
+$("copyButton").addEventListener("click", async () => {
+  const text = $("output").textContent;
 
-  document.getElementById("message").textContent =
-    "⏹ Lecture arrêtée.";
-};
+  if (!text || text === "Votre traduction apparaîtra ici...") {
+    setMessage("Aucun résultat à copier.");
+    return;
+  }
 
-// Fonction principale de traduction
-window.translateText = async function() {
-  const textArea =
-    document.getElementById("source");
+  try {
+    await navigator.clipboard.writeText(text);
+    setMessage("✅ Texte copié !");
+  } catch {
+    setMessage("⚠️ Copie impossible dans ce navigateur.");
+  }
+});
 
-  const file =
-    document.getElementById("file").files[0];
+// Fonction principale
+async function translateText() {
 
-  const language =
-    document.getElementById("language").value;
+  if (isProcessing) return;
 
-  const mode =
-    document.getElementById("mode").value;
+  const textArea = $("source");
+  const file = $("file").files[0];
+  const language = $("language").value;
+  const mode = $("mode").value;
 
-  const output =
-    document.getElementById("output");
-
-  const message =
-    document.getElementById("message");
-
-  const button =
-    document.getElementById("translateButton");
+  const button = $("translateButton");
 
   let text = textArea.value.trim();
 
   if (!text && !file) {
-    message.textContent =
-      "Veuillez ajouter un texte ou un fichier audio.";
-
+    setMessage("Veuillez ajouter un texte ou un fichier audio.");
     return;
   }
 
   if (file) {
-    const isAudio =
-      file.type.startsWith("audio/");
+    const supported =
+      file.type.startsWith("audio/") ||
+      /\.(mp3|wav|m4a|ogg|webm|aac|flac)$/i.test(file.name);
 
-    const isVideo =
-      file.type.startsWith("video/");
-
-    const hasSupportedExtension =
-      /\.(mp3|wav|m4a|ogg|webm|mp4|aac|flac)$/i.test(file.name);
-
-    if (!isAudio && !isVideo && !hasSupportedExtension) {
-      message.textContent =
-        "Veuillez choisir un fichier audio ou vidéo compatible.";
-
+    if (!supported) {
+      setMessage("Format audio non compatible.");
       return;
     }
   }
 
+  isProcessing = true;
   button.disabled = true;
-  output.textContent = "";
+  $("output").textContent = "";
+  setProgress(0);
 
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
 
-  try {
-    // Si un fichier est choisi, analyser le fichier
-    if (file) {
-      text = await transcribeInChunks(file, message);
+  $("stopButton").hidden = true;
 
-      if (!text.trim()) {
-        throw new Error(
-          "Aucune parole détectée dans ce fichier."
-        );
+  try {
+
+    // Si un fichier audio est sélectionné
+    if (file) {
+
+      text = await transcribeAudio(file);
+
+      if (!text) {
+        throw new Error("Aucune parole détectée.");
       }
 
       textArea.value = text;
 
-      message.textContent =
-        "✅ Paroles extraites. Traduction en cours...";
+      setMessage(
+        "✅ Paroles extraites. Traduction en cours..."
+      );
     }
 
-    // Traduction du texte
-    button.textContent =
-      "🌍 Traduction en cours...";
+    // Traduction via notre API existante
+    setMessage("🌍 Traduction en cours...");
+
+    button.textContent = "🌍 Traduction en cours...";
 
     const response = await fetch("/api/translate", {
       method: "POST",
@@ -294,7 +568,13 @@ window.translateText = async function() {
       })
     });
 
-    const data = await response.json();
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("Réponse invalide du serveur.");
+    }
 
     if (!response.ok) {
       throw new Error(
@@ -303,39 +583,46 @@ window.translateText = async function() {
     }
 
     if (!data.translatedText) {
-      throw new Error(
-        "Aucun texte traduit reçu."
-      );
+      throw new Error("Aucun texte traduit reçu.");
     }
 
-    output.textContent = data.translatedText;
+    $("output").textContent = data.translatedText;
 
-    // Audio vers audio
+    setProgress(100);
+
     if (mode === "audio") {
       speakTranslation(
         data.translatedText,
-        language,
-        message
+        language
       );
     } else {
-      message.textContent =
-        "✅ Traduction terminée !";
+      setMessage("✅ Traduction terminée !");
     }
 
   } catch (error) {
-    console.error(error);
 
-    output.textContent =
+    console.error("DannyVibe-Net:", error);
+
+    $("output").textContent =
       "La traduction n'a pas pu être effectuée.";
 
-    message.textContent =
-      "⚠️ " + error.message;
+    setMessage("⚠️ " + error.message);
 
   } finally {
-    button.disabled = false;
 
-    button.textContent =
-      "🌍 Traduire maintenant";
+    isProcessing = false;
+
+    button.disabled = false;
+    button.textContent = "🌍 Traduire maintenant";
   }
-};
+}
+
+$("translateButton").addEventListener(
+  "click",
+  translateText
+);
+
 </script>
+
+</body>
+</html>
