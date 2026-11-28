@@ -1,0 +1,815 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>DannyVibe-Net | Traduction intelligente</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#0b1020;color:white;
+  min-height:100vh;padding:16px
+}
+header{
+  background:#151d35;padding:22px;
+  text-align:center;border-radius:16px;margin-bottom:22px
+}
+header h1{color:#55e6c1;font-size:27px}
+header p{color:#b9c5dc;margin-top:9px}
+.container{max-width:800px;margin:auto}
+.panel{
+  background:#182440;padding:20px;
+  border-radius:16px;margin-bottom:20px
+}
+h2{color:#55e6c1;margin-bottom:16px}
+label{display:block;margin:15px 0 8px;font-weight:bold}
+textarea,select,input[type=file]{
+  width:100%;padding:13px;border-radius:9px;
+  border:1px solid #354564;background:#0b1020;
+  color:white;font-size:16px
+}
+textarea{min-height:125px;resize:vertical}
+button{
+  width:100%;padding:14px;margin-top:15px;
+  border:0;border-radius:9px;background:#55e6c1;
+  color:#0b1020;font-size:16px;font-weight:bold;
+  cursor:pointer
+}
+button:disabled{opacity:.5}
+button.secondary{background:#344564;color:white}
+button:disabled{cursor:not-allowed}
+.small{color:#aab7ce;font-size:13px;line-height:1.6;margin-top:9px}
+#message{margin-top:15px;color:#55e6c1;line-height:1.6;overflow-wrap:anywhere}
+#output{
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  line-height:1.7;min-height:65px;background:#0b1020;
+  padding:15px;border-radius:9px
+}
+.progress{height:8px;background:#354564;border-radius:10px;margin-top:15px;overflow:hidden}
+#progressBar{height:100%;width:0;background:#55e6c1;transition:width .3s}
+video{width:100%;max-height:420px;background:#000;border-radius:10px;margin-top:12px}
+footer{text-align:center;color:#9aa8c0;padding:22px;font-size:13px}
+.brand{color:#55e6c1}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌍 DannyVibe-Net</h1>
+  <p>Traduction professionnelle de textes, audios et vidéos.</p>
+</header>
+
+<main class="container">
+
+<section class="panel">
+  <h2>📝 Traduction de texte</h2>
+
+  <label for="source">Votre texte :</label>
+  <textarea id="source" placeholder="Écrivez ou collez votre texte ici..."></textarea>
+
+  <button id="textButton">🌍 Traduire le texte</button>
+</section>
+
+<section class="panel">
+  <h2>🎧 Traduction audio</h2>
+
+  <label for="audioFile">Ajouter un fichier audio :</label>
+  <input type="file" id="audioFile"
+    accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac">
+
+  <p class="small">
+    Whisper reconnaît les paroles, puis le système les traduit.
+  </p>
+
+  <button id="audioButton">🎧 Traduire l'audio</button>
+</section>
+
+<section class="panel">
+  <h2>🎬 Traducteur vidéo</h2>
+
+  <label for="videoFile">Choisir une vidéo :</label>
+  <input type="file" id="videoFile"
+    accept="video/mp4,video/webm,video/*">
+
+  <p class="small">
+    Choisissez une vidéo courte pour commencer.
+    Le système extrait son audio, reconnaît les paroles,
+    traduit les phrases et crée une vidéo avec sous-titres.
+  </p>
+
+  <video id="videoPreview" controls playsinline class="hidden"></video>
+
+  <label for="videoLanguage">Langue des sous-titres :</label>
+  <select id="videoLanguage">
+    <option value="ht">Kreyòl Ayisyen</option>
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+    <option value="es">Español</option>
+    <option value="pt">Português</option>
+    <option value="de">Deutsch</option>
+    <option value="it">Italiano</option>
+    <option value="ar">العربية</option>
+    <option value="zh">中文</option>
+  </select>
+
+  <button id="videoButton">🎬 Traduire la vidéo</button>
+
+  <div id="resultSection" class="hidden">
+    <h3 style="color:#55e6c1;margin-top:22px">
+      Vidéo avec sous-titres
+    </h3>
+
+    <video id="resultVideo" controls playsinline></video>
+
+    <a id="downloadVideo" class="hidden" download="DannyVibe-video.webm">
+      <button type="button">⬇️ Télécharger la vidéo WebM</button>
+    </a>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>🌍 Langue et lecture vocale</h2>
+
+  <label for="language">Langue de traduction :</label>
+  <select id="language">
+    <option value="ht">Kreyòl Ayisyen</option>
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+    <option value="es">Español</option>
+    <option value="pt">Português</option>
+    <option value="de">Deutsch</option>
+    <option value="it">Italiano</option>
+    <option value="ar">العربية</option>
+    <option value="zh">中文</option>
+  </select>
+
+  <label for="mode">Mode de sortie :</label>
+  <select id="mode">
+    <option value="text">Texte uniquement</option>
+    <option value="audio">Texte + lecture vocale</option>
+  </select>
+</section>
+
+<section class="panel">
+  <h2>📝 Résultat de la traduction</h2>
+  <div id="output">Votre traduction apparaîtra ici...</div>
+
+  <button id="copyButton" class="secondary">📋 Copier le texte</button>
+  <button id="stopButton" class="secondary">⏹ Arrêter la lecture</button>
+
+  <div class="progress">
+    <div id="progressBar"></div>
+  </div>
+
+  <p id="message" role="status" aria-live="polite">
+    Prêt à traduire.
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <p class="brand">Créé avec ❤️ par Danny</p>
+  <p>© 2026 - Tous droits réservés</p>
+</footer>
+
+<script type="module">
+import { pipeline } from
+  "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+
+const $ = id => document.getElementById(id);
+
+let transcriber = null;
+let busy = false;
+let previewURL = null;
+let resultURL = null;
+
+const voiceLanguages = {
+  ht:"ht-HT",fr:"fr-FR",en:"en-US",es:"es-ES",
+  pt:"pt-PT",de:"de-DE",it:"it-IT",ar:"ar-SA",zh:"zh-CN"
+};
+
+function message(value){
+  $("message").textContent = value;
+}
+
+function progress(value){
+  $("progressBar").style.width =
+    Math.max(0,Math.min(100,value)) + "%";
+}
+
+function lock(value){
+  busy = value;
+  ["textButton","audioButton","videoButton"].forEach(id=>{
+    $(id).disabled = value;
+  });
+}
+
+async function getModel(){
+  if(!transcriber){
+    message("⏳ Chargement de Whisper Base...");
+
+    transcriber = await pipeline(
+      "automatic-speech-recognition",
+      "Xenova/whisper-base",
+      {
+        progress_callback:p=>{
+          if(p.status==="progress" && p.total>0){
+            message("⏳ Téléchargement de Whisper : "+
+              Math.round(p.loaded/p.total*100)+"%");
+          }
+        }
+      }
+    );
+  }
+  return transcriber;
+}
+
+async function prepareAudio(file){
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if(!AudioContextClass){
+    throw new Error("AudioContext non disponible.");
+  }
+
+  const context = new AudioContextClass();
+
+  try{
+    const decoded = await context.decodeAudioData(
+      await file.arrayBuffer()
+    );
+
+    const mono = new Float32Array(decoded.length);
+
+    for(let c=0;c<decoded.numberOfChannels;c++){
+      const channel = decoded.getChannelData(c);
+      for(let i=0;i<decoded.length;i++){
+        mono[i] += channel[i]/decoded.numberOfChannels;
+      }
+    }
+
+    const rate = 16000;
+    const length = Math.floor(
+      mono.length*rate/decoded.sampleRate
+    );
+    const output = new Float32Array(length);
+
+    for(let i=0;i<length;i++){
+      const pos=i*decoded.sampleRate/rate;
+      const index=Math.floor(pos);
+      const fraction=pos-index;
+      const a=mono[index]||0;
+      const b=mono[index+1]||a;
+      output[i]=a*(1-fraction)+b*fraction;
+    }
+
+    return output;
+  }finally{
+    await context.close();
+  }
+}
+
+async function transcribeWaveform(audio,offset=0){
+  const model=await getModel();
+  const rate=16000;
+  const size=rate*30;
+  const total=Math.ceil(audio.length/size);
+  const segments=[];
+
+  for(let i=0;i<total;i++){
+    const start=i*size;
+    const chunk=audio.slice(start,Math.min(start+size,audio.length));
+
+    message("🎧 Reconnaissance : "+(i+1)+"/"+total);
+
+    const result=await model(chunk,{
+      sampling_rate:rate,
+      return_timestamps:true
+    });
+
+    if(result.chunks && result.chunks.length){
+      for(const item of result.chunks){
+        if(!item.text || !item.text.trim()) continue;
+
+        const stamp=item.timestamp||[0,30];
+        segments.push({
+          text:item.text.trim(),
+          start:offset+start/rate+(stamp[0]||0),
+          end:offset+start/rate+(stamp[1]||chunk.length/rate)
+        });
+      }
+    }else if(result.text && result.text.trim()){
+      segments.push({
+        text:result.text.trim(),
+        start:offset+start/rate,
+        end:offset+(start+chunk.length)/rate
+      });
+    }
+
+    progress(10+((i+1)/total)*35);
+  }
+
+  return segments;
+}
+
+async function translateText(text,target){
+  const response=await fetch("/api/translate",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({text,target})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+    throw new Error(data.error||"Erreur de traduction.");
+  }
+
+  return data.translatedText;
+}
+
+async function translateSegments(segments,target){
+  const response=await fetch("/api/translate",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      segments:segments.map(s=>s.text),
+      target
+    })
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+    throw new Error(data.error||"Erreur de traduction des sous-titres.");
+  }
+
+  if(!Array.isArray(data.translatedSegments)){
+    throw new Error("Les sous-titres traduits sont indisponibles.");
+  }
+
+  return data.translatedSegments;
+}
+
+function speak(text,language){
+  if(!("speechSynthesis" in window)){
+    message("Lecture vocale non disponible.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang=voiceLanguages[language]||"fr-FR";
+  utterance.rate=.95;
+
+  const voices=speechSynthesis.getVoices();
+  const voice=voices.find(v=>
+    v.lang.toLowerCase().startsWith(
+      utterance.lang.split("-")[0].toLowerCase()
+    )
+  );
+
+  if(voice) utterance.voice=voice;
+
+  utterance.onstart=()=>message("🔊 Lecture de la traduction...");
+  utterance.onend=()=>message("✅ Lecture terminée.");
+  utterance.onerror=()=>message("Erreur de lecture vocale.");
+
+  speechSynthesis.speak(utterance);
+}
+
+async function runText(){
+  if(busy)return;
+
+  const text=$("source").value.trim();
+  if(!text){
+    message("Veuillez écrire un texte.");
+    return;
+  }
+
+  lock(true);
+  progress(0);
+
+  try{
+    message("🌍 Traduction en cours...");
+    const translated=await translateText(text,$("language").value);
+    $("output").textContent=translated;
+    progress(100);
+
+    if($("mode").value==="audio"){
+      speak(translated,$("language").value);
+    }else{
+      message("✅ Traduction terminée !");
+    }
+  }catch(e){
+    message("⚠️ "+e.message);
+  }finally{
+    lock(false);
+  }
+}
+
+async function runAudio(){
+  if(busy)return;
+
+  const file=$("audioFile").files[0];
+  if(!file){
+    message("Veuillez choisir un fichier audio.");
+    return;
+  }
+
+  lock(true);
+  progress(0);
+
+  try{
+    message("🎧 Préparation de l'audio...");
+    const waveform=await prepareAudio(file);
+    const segments=await transcribeWaveform(waveform);
+
+    const text=segments.map(s=>s.text).join(" ").trim();
+
+    if(!text) throw new Error("Aucune parole détectée.");
+
+    $("source").value=text;
+    message("🌍 Traduction des paroles...");
+
+    const translated=await translateText(text,$("language").value);
+    $("output").textContent=translated;
+    progress(100);
+
+    if($("mode").value==="audio"){
+      speak(translated,$("language").value);
+    }else{
+      message("✅ Traduction audio terminée !");
+    }
+  }catch(e){
+    console.error(e);
+    message("⚠️ "+e.message);
+  }finally{
+    lock(false);
+  }
+}
+
+function supportedMime(){
+  const choices=[
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+  ];
+
+  return choices.find(type=>
+    window.MediaRecorder &&
+    MediaRecorder.isTypeSupported(type)
+  );
+}
+
+function drawSubtitle(ctx,text,width,height){
+  if(!text)return;
+
+  const maxWidth=width*.88;
+  const fontSize=Math.max(18,Math.round(width*.035));
+  ctx.font="bold "+fontSize+"px Arial";
+
+  const words=text.split(/\s+/);
+  const lines=[];
+  let line="";
+
+  for(const word of words){
+    const test=line?line+" "+word:word;
+    if(ctx.measureText(test).width>maxWidth && line){
+      lines.push(line);
+      line=word;
+    }else{
+      line=test;
+    }
+  }
+
+  if(line)lines.push(line);
+
+  const lineHeight=fontSize*1.35;
+  const padding=14;
+  const boxHeight=lines.length*lineHeight+padding*2;
+  const y=height-boxHeight- Math.max(20,height*.04);
+
+  ctx.fillStyle="rgba(0,0,0,.72)";
+  ctx.fillRect(
+    (width-maxWidth-padding*2)/2,
+    y,
+    maxWidth+padding*2,
+    boxHeight
+  );
+
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillStyle="#ffffff";
+  ctx.strokeStyle="#000000";
+  ctx.lineWidth=2;
+
+  lines.forEach((item,index)=>{
+    const yy=y+padding+lineHeight*(index+.5);
+    ctx.strokeText(item,width/2,yy,maxWidth);
+    ctx.fillText(item,width/2,yy,maxWidth);
+  });
+}
+
+async function extractVideoAudio(video){
+  if(!video.captureStream && !video.mozCaptureStream){
+    throw new Error(
+      "Ce navigateur ne permet pas d'extraire l'audio de cette vidéo. Essayez Chrome."
+    );
+  }
+
+  const capture=video.captureStream
+    ? video.captureStream()
+    : video.mozCaptureStream();
+
+  const audioTracks=capture.getAudioTracks();
+
+  if(!audioTracks.length){
+    throw new Error("La vidéo ne contient pas de piste audio.");
+  }
+
+  if(!window.MediaRecorder){
+    throw new Error("MediaRecorder non disponible.");
+  }
+
+  const audioStream=new MediaStream(audioTracks);
+  const mime=["audio/webm;codecs=opus","audio/webm"]
+    .find(type=>MediaRecorder.isTypeSupported(type));
+
+  if(!mime){
+    throw new Error("Format d'enregistrement audio non disponible.");
+  }
+
+  const recorder=new MediaRecorder(audioStream,{mimeType:mime});
+  const pieces=[];
+
+  recorder.ondataavailable=e=>{
+    if(e.data.size)pieces.push(e.data);
+  };
+
+  const finished=new Promise((resolve,reject)=>{
+    recorder.onstop=()=>resolve(new Blob(pieces,{type:mime}));
+    recorder.onerror=()=>reject(new Error("Erreur d'extraction audio."));
+  });
+
+  video.pause();
+  video.currentTime=0;
+  await new Promise(resolve=>{
+    if(video.readyState>=2)resolve();
+    else video.oncanplay=resolve;
+  });
+
+  recorder.start(1000);
+
+  try{
+    await video.play();
+    await new Promise((resolve,reject)=>{
+      video.onended=resolve;
+      video.onerror=()=>reject(new Error("Lecture vidéo impossible."));
+    });
+  }finally{
+    if(recorder.state!=="inactive")recorder.stop();
+    video.pause();
+    video.currentTime=0;
+  }
+
+  const blob=await finished;
+  const audioFile=new File([blob],"video-audio.webm",{type:blob.type});
+
+  return prepareAudio(audioFile);
+}
+
+function currentSubtitle(segments,time){
+  const found=segments.find(s=>
+    time>=s.start && time<=s.end
+  );
+  return found?found.translation:"";
+}
+
+async function createVideo(video,segments){
+  const mime=supportedMime();
+
+  if(!mime){
+    throw new Error("Enregistrement vidéo WebM non pris en charge.");
+  }
+
+  const canvas=document.createElement("canvas");
+  const width=video.videoWidth||640;
+  const height=video.videoHeight||360;
+
+  canvas.width=width;
+  canvas.height=height;
+
+  const ctx=canvas.getContext("2d");
+  const canvasStream=canvas.captureStream(25);
+
+  const capture=video.captureStream
+    ? video.captureStream()
+    : video.mozCaptureStream();
+
+  const audioTracks=capture.getAudioTracks();
+
+  if(!audioTracks.length){
+    throw new Error("Impossible de récupérer le son original.");
+  }
+
+  const combined=new MediaStream([
+    ...canvasStream.getVideoTracks(),
+    ...audioTracks
+  ]);
+
+  const recorder=new MediaRecorder(combined,{mimeType:mime});
+  const pieces=[];
+
+  recorder.ondataavailable=e=>{
+    if(e.data.size)pieces.push(e.data);
+  };
+
+  const finished=new Promise((resolve,reject)=>{
+    recorder.onstop=()=>resolve(new Blob(pieces,{type:mime}));
+    recorder.onerror=()=>reject(new Error("Erreur de création vidéo."));
+  });
+
+  let animation;
+
+  function draw(){
+    ctx.drawImage(video,0,0,width,height);
+    const caption=currentSubtitle(segments,video.currentTime);
+    drawSubtitle(ctx,caption,width,height);
+    animation=requestAnimationFrame(draw);
+  }
+
+  video.pause();
+  video.currentTime=0;
+
+  await new Promise(resolve=>{
+    if(video.readyState>=2)resolve();
+    else video.oncanplay=resolve;
+  });
+
+  recorder.start(1000);
+  draw();
+
+  try{
+    await video.play();
+    await new Promise((resolve,reject)=>{
+      video.onended=resolve;
+      video.onerror=()=>reject(new Error("Erreur pendant l'export vidéo."));
+    });
+  }finally{
+    cancelAnimationFrame(animation);
+    if(recorder.state!=="inactive")recorder.stop();
+    video.pause();
+    video.currentTime=0;
+  }
+
+  return finished;
+}
+
+async function runVideo(){
+  if(busy)return;
+
+  const file=$("videoFile").files[0];
+
+  if(!file){
+    message("Veuillez choisir une vidéo.");
+    return;
+  }
+
+  if(!file.type.startsWith("video/")){
+    message("Veuillez sélectionner un fichier vidéo.");
+    return;
+  }
+
+  if(file.size>150*1024*1024){
+    message("Vidéo trop volumineuse. Essayez un fichier de moins de 150 Mo.");
+    return;
+  }
+
+  if(!window.MediaRecorder){
+    message("Votre navigateur ne prend pas en charge MediaRecorder.");
+    return;
+  }
+
+  lock(true);
+  progress(0);
+  $("resultSection").classList.add("hidden");
+  $("downloadVideo").classList.add("hidden");
+
+  try{
+    message("🎬 Chargement de la vidéo...");
+
+    const video=$("videoPreview");
+    if(previewURL)URL.revokeObjectURL(previewURL);
+
+    previewURL=URL.createObjectURL(file);
+    video.src=previewURL;
+    video.classList.remove("hidden");
+
+    await new Promise((resolve,reject)=>{
+      video.onloadedmetadata=resolve;
+      video.onerror=()=>reject(new Error("Vidéo impossible à ouvrir."));
+    });
+
+    if(!video.duration || !Number.isFinite(video.duration)){
+      throw new Error("Durée de vidéo non valide.");
+    }
+
+    if(video.duration>180){
+      throw new Error("Pour ce premier test, utilisez une vidéo de 3 minutes maximum.");
+    }
+
+    message("🎧 Extraction du son de la vidéo...");
+    const waveform=await extractVideoAudio(video);
+
+    message("🧠 Reconnaissance des paroles avec Whisper...");
+    const recognized=await transcribeWaveform(waveform);
+
+    if(!recognized.length){
+      throw new Error("Aucune parole détectée dans la vidéo.");
+    }
+
+    $("source").value=recognized.map(s=>s.text).join(" ");
+
+    message("🌍 Traduction des sous-titres...");
+    const translated=await translateSegments(
+      recognized,$("videoLanguage").value
+    );
+
+    const subtitles=recognized.map((item,index)=>({
+      start:item.start,
+      end:item.end,
+      translation:translated[index]||""
+    }));
+
+    $("output").textContent=translated.join(" ");
+
+    message("🎬 Création de la vidéo avec sous-titres...");
+    progress(75);
+
+    const blob=await createVideo(video,subtitles);
+
+    if(!blob.size)throw new Error("Le fichier vidéo est vide.");
+
+    if(resultURL)URL.revokeObjectURL(resultURL);
+    resultURL=URL.createObjectURL(blob);
+
+    $("resultVideo").src=resultURL;
+    $("downloadVideo").href=resultURL;
+    $("downloadVideo").classList.remove("hidden");
+    $("resultSection").classList.remove("hidden");
+
+    progress(100);
+    message("✅ Vidéo avec sous-titres créée !");
+
+  }catch(e){
+    console.error("DannyVibe-Net video:",e);
+    message("⚠️ "+e.message);
+  }finally{
+    lock(false);
+  }
+}
+
+$("textButton").addEventListener("click",runText);
+$("audioButton").addEventListener("click",runAudio);
+$("videoButton").addEventListener("click",runVideo);
+
+$("copyButton").addEventListener("click",async()=>{
+  const text=$("output").textContent;
+
+  if(!text || text==="Votre traduction apparaîtra ici..."){
+    message("Aucun texte à copier.");
+    return;
+  }
+
+  try{
+    await navigator.clipboard.writeText(text);
+    message("✅ Texte copié !");
+  }catch{
+    message("⚠️ Copie impossible.");
+  }
+});
+
+$("stopButton").addEventListener("click",()=>{
+  if("speechSynthesis" in window){
+    speechSynthesis.cancel();
+  }
+  message("⏹ Lecture arrêtée.");
+});
+
+window.addEventListener("beforeunload",()=>{
+  if(previewURL)URL.revokeObjectURL(previewURL);
+  if(resultURL)URL.revokeObjectURL(resultURL);
+});
+</script>
+
+</body>
+</html>
