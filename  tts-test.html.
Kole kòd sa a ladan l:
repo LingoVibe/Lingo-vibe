@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DannyVibe-Net - Test voix</title>
+<style>
+body{font-family:Arial;background:#0b1020;color:white;padding:20px}
+main{max-width:600px;margin:auto;background:#182440;padding:20px;border-radius:15px}
+h2{color:#55e6c1}
+button,textarea{width:100%;padding:14px;margin-top:12px;border-radius:8px;box-sizing:border-box}
+button{background:#55e6c1;border:0;font-weight:bold}
+textarea{background:#0b1020;color:white;border:1px solid #354564;min-height:100px}
+#status{color:#55e6c1;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+<h2>🎙️ DannyVibe-Net — Test Kokoro</h2>
+<p>Test de génération vocale en français.</p>
+
+<textarea id="text">Bonjour ! Bienvenue sur DannyVibe-Net. Votre vidéo peut maintenant recevoir une voix traduite.</textarea>
+
+<button id="test">Tester la voix française</button>
+<p id="status">Prêt pour le test.</p>
+</main>
+
+<script type="module">
+import {
+  FilesetResolver,
+  TextToSpeech
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@1.2.3/audio_bundle.mjs";
+
+const $ = id => document.getElementById(id);
+
+let tts = null;
+let audioContext = null;
+
+$("test").addEventListener("click", async () => {
+  const button = $("test");
+
+  if(button.disabled) return;
+  button.disabled = true;
+
+  try {
+    $("status").textContent = "⏳ Préparation du moteur vocal...";
+
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if(!AudioContextClass) {
+      throw new Error("AudioContext indisponible.");
+    }
+
+    if(!audioContext) {
+      audioContext = new AudioContextClass();
+    }
+
+    await audioContext.resume();
+
+    if(!tts) {
+      $("status").textContent =
+        "⏳ Téléchargement du modèle vocal (environ 295 Mo). Gardez la page ouverte...";
+
+      const audio = await FilesetResolver.forAudioTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@1.2.3/wasm"
+      );
+
+      tts = await TextToSpeech.createFromOptions(audio, {
+        baseOptions: {
+          modelAssetPath:
+            "https://huggingface.co/litert-community/Kokoro-82M/resolve/main/kokoro_int8_gpu_fp16.litertlm",
+          delegate: "GPU"
+        },
+        defaultVoiceId: "ff_siwis"
+      });
+    }
+
+    const text = $("text").value.trim();
+    if(!text) throw new Error("Écrivez un texte à lire.");
+
+    $("status").textContent = "🎙️ Création de la voix française...";
+
+    const result = await tts.synthesize(text);
+
+    const buffer = audioContext.createBuffer(
+      1,
+      result.samples.length,
+      result.sampleRateHz
+    );
+
+    buffer.copyToChannel(result.samples, 0);
+
+    const source = audioContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audioContext.destination);
+
+    source.onended = () => {
+      $("status").textContent = "✅ Test vocal terminé !";
+      button.disabled = false;
+    };
+
+    source.start();
+
+    $("status").textContent = "🔊 Lecture de la voix française...";
+  } catch(error) {
+    console.error(error);
+    $("status").textContent = "⚠️ " + error.message;
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
