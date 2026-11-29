@@ -2,6 +2,10 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DannyVibe-Net">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1020">
@@ -810,6 +814,14 @@ window.addEventListener("beforeunload",()=>{
   if(resultURL)URL.revokeObjectURL(resultURL);
 });
 </script>
-
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("DannyVibe-Net PWA activée"))
+      .catch(error => console.error("PWA:", error));
+  });
+}
+</script>
 </body>
 </html>
