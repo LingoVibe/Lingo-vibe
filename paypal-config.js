@@ -1,7 +1,38 @@
 
-import { randomUUID, timingSafeEqual } from "node:crypto";
+
+import { timingSafeEqual } from "node:crypto";
 
 const PAYPAL_API = "https://api-m.sandbox.paypal.com";
+const ALLOWED_ORIGIN = "https://hoppscotch.io";
+
+function setCors(req, res) {
+  const origin = req.headers.origin;
+
+  if (origin === ALLOWED_ORIGIN) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  }
+
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Authorization, Content-Type"
+  );
+}
+
+function isAuthorized(req) {
+  const expected = process.env.PAYPAL_SETUP_TOKEN;
+  const received = req.headers.authorization || "";
+
+  if (!expected || !received.startsWith("Bearer ")) {
+    return false;
+  }
+
+  const a = Buffer.from(received.slice(7));
+  const b = Buffer.from(expected);
+
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 async function getAccessToken() {
   const clientId = process.env.ID_CLIENT_PAYPAL;
@@ -36,22 +67,13 @@ async function getAccessToken() {
   return data.access_token;
 }
 
-function isAuthorized(req) {
-  const expected = process.env.PAYPAL_SETUP_TOKEN;
-  const received = req.headers.authorization || "";
+export default async function handler(req, res) {
+  setCors(req, res);
 
-  if (!expected || !received.startsWith("Bearer ")) {
-    return false;
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
   }
 
-  const a = Buffer.from(received.slice(7));
-  const b = Buffer.from(expected);
-
-  return a.length === b.length &&
-    timingSafeEqual(a, b);
-}
-
-export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
       error: "Méthode non autorisée."
@@ -67,7 +89,6 @@ export default async function handler(req, res) {
   try {
     const accessToken = await getAccessToken();
 
-    // 1. Kreye pwodwi DannyVibe-Net Premium
     const productResponse = await fetch(
       `${PAYPAL_API}/v1/catalogs/products`,
       {
@@ -75,7 +96,7 @@ export default async function handler(req, res) {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
-          "PayPal-Request-Id": randomUUID()
+          "PayPal-Request-Id": "dannyvibe-premium-product-v1"
         },
         body: JSON.stringify({
           name: "DannyVibe-Net Premium",
@@ -94,7 +115,6 @@ export default async function handler(req, res) {
       );
     }
 
-    // 2. Kreye plan $5 USD chak mwa
     const planResponse = await fetch(
       `${PAYPAL_API}/v1/billing/plans`,
       {
@@ -102,7 +122,7 @@ export default async function handler(req, res) {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
-          "PayPal-Request-Id": randomUUID()
+          "PayPal-Request-Id": "dannyvibe-premium-plan-v1"
         },
         body: JSON.stringify({
           product_id: product.id,
